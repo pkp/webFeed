@@ -19,14 +19,25 @@ describe('Web Feed plugin tests', () => {
 		cy.get('a[id^="component-grid-settings-plugins-settingsplugingrid-category-generic-row-webfeedplugin-settings-button-"]', {timeout: 20_000}).as('settings');
 		cy.waitJQuery();
 		cy.get('@settings').click({force: true});
+		// Fill the form only once it has finished loading, or the typed values can be lost
+		cy.get('form[id="webFeedSettingsForm"]').should('be.visible');
+		cy.waitJQuery();
 		cy.get('#displayPage-all').check();
 		// OJS has an extra option to switch between displaying the latest articles/issue
 		if (Cypress.env('defaultGenre') === 'Article Text') {
 			cy.get('#displayItems-recent').check();
 		}
-		cy.get('input[id^="recentItems"]').clear().type(feedSize, {delay: 0});
+		// Set rather than typed, as typed keys were not always reaching the field
+		cy.get('input[id^="recentItems"]').invoke('val', feedSize).trigger('change');
+		cy.get('input[id^="recentItems"]').should('have.value', `${feedSize}`);
 		cy.get('#includeIdentifiers').check();
+		cy.intercept('POST', '**/settings-plugin-grid/manage*save=1*').as('saveSettings');
 		cy.get('form[id="webFeedSettingsForm"] button[id^="submitFormButton"]').click();
+		// A form with errors comes back as content, a saved one without
+		cy.wait('@saveSettings').then(({request, response}) => {
+			expect(request.body).to.contain(`recentItems=${feedSize}`);
+			expect(response.body.content, 'settings form errors').to.not.be.ok;
+		});
 		cy.waitJQuery();
 
 		// Enable the wed feed plugin's sidebar
