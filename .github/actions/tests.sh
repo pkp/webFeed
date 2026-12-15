@@ -2,6 +2,6 @@
 
 set -e
 
-npx cypress run  --headless --browser chrome  --config '{"specPattern":["plugins/generic/webFeed/cypress/tests/functional/*.cy.js"]}'
+npx cypress run  --headless --browser "${PKP_CYPRESS_BROWSER:-chrome}"  --config '{"specPattern":["plugins/generic/webFeed/cypress/tests/functional/*.cy.js"]}'
 
 
