@@ -14,7 +14,7 @@
 	<id>{$feedUrl}</id>
 	<title>{$context->getLocalizedName()|escape:"html"|strip}</title>
 
-	<updated>{$latestDate|date_format:"Y-m-d\TH:i:sP"}</updated>
+	<updated>{$latestDate|default:$smarty.now|date_format:"Y-m-d\TH:i:sP"}</updated>
 
 	{* recommended elements *}
 	{if $context->getData('contactName')}
